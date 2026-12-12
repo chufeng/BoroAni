@@ -22,7 +22,6 @@ internal class TvHome(private val activity: MainActivity) {
     private var dialog: android.app.Dialog? = null
 
     fun start() {
-        render()
         DatabaseManager.instance.getMediaLibraryDao().getAll().observe(activity) {
             libraries = it.toList()
             if (page == "sources" && aniPage == null) render()

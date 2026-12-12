@@ -1,18 +1,22 @@
 package com.xyoye.dandanplay.ui.splash
 
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.graphics.Color
 import android.os.Build
+import android.os.Bundle
 import android.view.KeyEvent
 import android.view.WindowInsets
 import android.view.WindowManager
 import android.view.animation.AlphaAnimation
 import android.view.animation.Animation
 import android.view.animation.LinearInterpolator
+import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.view.OneShotPreDrawListener
 import com.gyf.immersionbar.ImmersionBar
-import com.xyoye.common_component.base.BaseAppCompatActivity
 import com.xyoye.common_component.config.AppConfig
+import com.xyoye.common_component.utils.TvUi
 import com.xyoye.dandanplay.R
 import com.xyoye.dandanplay.databinding.ActivitySplashBinding
 import com.xyoye.dandanplay.ui.main.MainActivity
@@ -22,17 +26,35 @@ import com.xyoye.dandanplay.utils.image_anim.path.TextPathAnimView
  * Created by xyoye on 2020/7/27.
  */
 
-class SplashActivity : BaseAppCompatActivity<ActivitySplashBinding>() {
-    override fun getLayoutId() = R.layout.activity_splash
+class SplashActivity : AppCompatActivity() {
+    private var binding: ActivitySplashBinding? = null
 
-    override fun initStatusBar() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        val television = TvUi.isTelevision(this)
+        // Some Leanback boxes don't select values-television resources.
+        if (television) setTheme(R.style.TvSplashTheme)
+        super.onCreate(savedInstanceState)
+        AppCompatDelegate.setDefaultNightMode(AppConfig.getDarkMode())
+        if (television) {
+            requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+            // Submit the logo frame before MainActivity starts building the catalog.
+            val decor = window.decorView
+            OneShotPreDrawListener.add(decor) {
+                decor.post {
+                    if (!isFinishing && !isDestroyed) {
+                        startActivity(Intent(this, MainActivity::class.java))
+                        finish()
+                        overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
+                    }
+                }
+            }
+            return
+        }
+
         ImmersionBar.with(this)
             .transparentBar()
             .statusBarDarkFont(false)
             .init()
-    }
-
-    override fun initView() {
         window.run {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 insetsController?.hide(WindowInsets.Type.statusBars())
@@ -43,10 +65,7 @@ class SplashActivity : BaseAppCompatActivity<ActivitySplashBinding>() {
             addFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER)
         }
 
-        val mode = AppConfig.getDarkMode()
-        AppCompatDelegate.setDefaultNightMode(mode)
-
-        if (com.xyoye.common_component.utils.TvUi.isTelevision(this) || !AppConfig.isShowSplashAnimation()) {
+        if (!AppConfig.isShowSplashAnimation()) {
             launchActivity()
             return
         }
@@ -60,7 +79,11 @@ class SplashActivity : BaseAppCompatActivity<ActivitySplashBinding>() {
 
         val appName = "${getString(R.string.app_name)} v${packageManager.getPackageInfo(packageName, 0).versionName}"
 
+        val dataBinding = ActivitySplashBinding.inflate(layoutInflater)
+        binding = dataBinding
+        setContentView(dataBinding.root)
         dataBinding.run {
+            lifecycleOwner = this@SplashActivity
             appNameTv.text = appName
 
             textPathView.setAnimListener(object : TextPathAnimView.AnimListener {
@@ -93,7 +116,7 @@ class SplashActivity : BaseAppCompatActivity<ActivitySplashBinding>() {
     }
 
     override fun onDestroy() {
-        dataBinding.textPathView.cancelAnim()
+        binding?.textPathView?.cancelAnim()
         super.onDestroy()
     }
 
