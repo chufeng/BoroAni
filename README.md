@@ -4,7 +4,7 @@
 
 一款为旧设备保留的轻量追番应用。
 
-![BoroAni 介绍图：旧电视上的新番海报墙与遥控器](docs/assets/boroani-hero.webp)
+![BoroAni 复古电视 Logo、旧电视上的新番海报墙与遥控器](docs/assets/boroani-cover.svg)
 
 面向低配 Android 电视的追番界面。发现、榜单和搜索优先中文，缺失时使用日语原名。中文译名来源和修改说明见 [资料署名](docs/chinese-title-attribution.md)。
 
@@ -50,7 +50,7 @@ echo "sdk.dir=/path/to/Android/Sdk" > local.properties
 ./gradlew assembleDebug
 
 # 产物
-app/build/outputs/apk/debug/dandanplay_v0.1_armeabi-v7a-debug.apk
+app/build/outputs/apk/debug/dandanplay_v0.3_armeabi-v7a-debug.apk
 ```
 
 单元测试（解析与规则逻辑，不需要设备）：
